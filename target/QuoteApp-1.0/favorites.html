@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>찜리스트 - 명언 자판기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ece9f6, #f3f0fb);
+      color: #333;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .back-button {
+      position: absolute;
+      top: 20px;
+      left: 30px;
+      background-color: #A693E0;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      text-decoration: none;
+      box-shadow: 0 4px 8px rgba(166, 147, 224, 0.4);
+      transition: background-color 0.3s ease;
+    }
+
+    .back-button:hover {
+      background-color: #8c7cc4;
+    }
+
+    .favorites-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .favorite-item {
+      background-color: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease;
+    }
+
+    .favorite-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .quote-text {
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #444;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .author-text {
+      font-weight: bold;
+      color: #A693E0;
+      text-align: right;
+    }
+
+    .no-favorites {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    .remove-favorite-btn {
+      margin-top: 10px;
+      background-color: #A693E0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      box-shadow: 0 2px 6px rgba(166, 147, 224, 0.15);
+      display: inline-block;
+    }
+    .remove-favorite-btn:hover {
+      background-color: #7A65C9;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-button">← 돌아가기</a>
+  
+  <div class="header">
+    <h1>내가 찜한 명언</h1>
+  </div>
+
+  <div class="favorites-container" id="favoritesContainer">
+    <div class="loading">로딩 중...</div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      loadFavorites();
+    };
+
+    function loadFavorites() {
+      fetch("/QuoteApp/user", {
+        headers: {
+          'Accept': 'application/json; charset=UTF-8'
+        }
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (!data.email) {
+            alert("로그인 후 이용 가능합니다.");
+            window.location.href = "login.html";
+            return;
+          }
+          
+          // 찜한 명언 목록 가져오기
+          fetch("/QuoteApp/favorite", {
+            headers: {
+              'Accept': 'application/json; charset=UTF-8',
+              'Content-Type': 'application/json; charset=UTF-8'
+            }
+          })
+            .then(res => {
+              if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+              }
+              return res.json();
+            })
+            .then(favorites => {
+              displayFavorites(favorites);
+            })
+            .catch(error => {
+              console.error("Error loading favorites:", error);
+              document.getElementById('favoritesContainer').innerHTML = 
+                `<div class="no-favorites">찜한 명언을 불러오는데 실패했습니다.<br>에러: ${error.message}</div>`;
+            });
+        })
+        .catch(error => {
+          console.error("Error checking user:", error);
+          alert("로그인 상태를 확인할 수 없습니다.");
+          window.location.href = "login.html";
+        });
+    }
+
+    function displayFavorites(favorites) {
+      const container = document.getElementById('favoritesContainer');
+      
+      if (!favorites || favorites.length === 0) {
+        container.innerHTML = '<div class="no-favorites">아직 찜한 명언이 없습니다.<br>메인 페이지에서 명언을 찜해보세요!</div>';
+        return;
+      }
+
+      let html = '';
+      favorites.forEach((favorite, idx) => {
+        html += `
+          <div class="favorite-item" data-idx="${idx}">
+            <div class="quote-text">"${favorite.quote}"</div>
+            <div class="author-text">- ${favorite.author}</div>
+            <button class="remove-favorite-btn" onclick="removeFavorite('${encodeURIComponent(favorite.quote)}', '${encodeURIComponent(favorite.author)}', this)">찜 해제</button>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    function removeFavorite(quote, author, btn) {
+      if (!confirm('정말로 이 명언을 찜 해제하시겠습니까?')) return;
+      fetch(`/QuoteApp/favorite?quote=${quote}&author=${author}`, {
+        method: 'DELETE',
+      })
+        .then(res => {
+          if (res.ok) {
+            // UI에서 해당 명언 제거
+            const item = btn.closest('.favorite-item');
+            if (item) {
+              item.remove();
+              
+              // 찜한 명언이 모두 없어졌는지 확인
+              const remainingItems = document.querySelectorAll('.favorite-item');
+              if (remainingItems.length === 0) {
+                document.getElementById('favoritesContainer').innerHTML = 
+                  '<div class="no-favorites">아직 찜한 명언이 없습니다.<br>메인 페이지에서 명언을 찜해보세요!</div>';
+              }
+            }
+          } else {
+            alert('찜 해제에 실패했습니다.');
+          }
+        })
+        .catch(() => {
+          alert('찜 해제에 실패했습니다.');
+        });
+    }
+  </script>
+</body>
+</html> 

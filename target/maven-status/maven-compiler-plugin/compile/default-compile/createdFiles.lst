@@ -1,0 +1,5 @@
+com\example\LoginServlet.class
+com\example\QuoteServlet.class
+com\example\FavoriteServlet.class
+com\example\UserServlet.class
+com\example\LogoutServlet.class

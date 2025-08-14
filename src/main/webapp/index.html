@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>명언 자판기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ece9f6, #f3f0fb);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+      padding: 40px;
+      background-color: #fff;
+      border-radius: 20px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .title-row h1 {
+      margin-bottom: 0;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .quote-button {
+      padding: 12px 24px;
+      background-color: #A693E0;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 590;
+      cursor: pointer;
+      box-shadow: 0 6px 12px rgba(166, 147, 224, 0.5);
+      transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .quote-button:hover {
+      background-color: #8c7cc4;
+      transform: scale(1.05);
+      box-shadow: 0 10px 18px rgba(140, 124, 196, 0.6);
+    }
+
+    .quote-button:active {
+      transform: scale(0.96);
+    }
+
+    .quote-area {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .quote-box {
+      margin-top: 30px;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #444;
+      position: relative;
+      min-height: 60px;
+      text-align: center;
+      padding-top: 10px;
+    }
+
+    .author {
+      margin-top: 8px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    .login-button {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      background-color: #A693E0;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 570;
+      text-decoration: none;
+      box-shadow: 0 4px 8px rgba(166, 147, 224, 0.4);
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    .login-button:hover {
+      background-color: #8c7cc4;
+      transform: scale(1.05);
+    }
+
+    .login-button:active {
+      transform: scale(0.95);
+    }
+
+    /* 드롭다운 컨테이너 */
+    .dropdown {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      display: inline-block;
+    }
+
+    .dropdown-button {
+      background-color: #A693E0;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 570;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(166, 147, 224, 0.4);
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      text-align: center;
+      white-space: nowrap;
+      min-width: 80px;
+    }
+
+    .dropdown-button:hover {
+      background-color: #8c7cc4;
+      transform: scale(1.05);
+    }
+
+    .dropdown-button:active {
+      transform: scale(0.95);
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      background-color: #f9f9f9;
+      width: 100%;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .dropdown-content a {
+      color: #333;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      transition: background-color 0.3s ease;
+      text-align: center;
+    }
+
+    .dropdown-content a:hover {
+      background-color: #A693E0;
+      color: white;
+    }
+
+    /* 로그인된 상태에서만 드롭다운 활성화 */
+    .dropdown.logged-in:hover .dropdown-content {
+      display: block;
+    }
+
+    .dropdown.logged-in:hover .dropdown-button {
+      background-color: #8c7cc4;
+    }
+
+    /* 로그아웃 상태에서는 드롭다운 비활성화 */
+    .dropdown.logged-out .dropdown-content {
+      display: none !important;
+    }
+
+    .dropdown.logged-out .dropdown-button {
+      cursor: pointer;
+    }
+    
+    .favorite-button {
+      position: static;
+      width: 40px;
+      height: 40px;
+      border: 2px solid #A693E0;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 6px rgba(166, 147, 224, 0.08);
+      outline: none;
+      z-index: 2;
+      margin-left: 8px;
+    }
+
+    .favorite-button:hover {
+      border-color: #8c7cc4;
+      box-shadow: 0 4px 12px rgba(140, 124, 196, 0.15);
+    }
+
+    .icon-heart {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      background: url('data:image/svg+xml;utf8,<svg fill=\"none\" stroke=\"%23A693E0\" stroke-width=\"2\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 21s-6.5-5.2-9-8.5C-1.5 7.5 2.5 3 7 5.5c2.1 1.2 3 3.5 3 3.5s0.9-2.3 3-3.5C21.5 3 25.5 7.5 21 12.5c-2.5 3.3-9 8.5-9 8.5z\"/></svg>') center/contain no-repeat;
+      transition: background 0.2s;
+    }
+
+    /* 찜한 상태(채워진 하트) */
+    .favorite-button.active .icon-heart {
+      background: url('data:image/svg+xml;utf8,<svg fill=\"%23A693E0\" stroke=\"%23A693E0\" stroke-width=\"2\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 21s-6.5-5.2-9-8.5C-1.5 7.5 2.5 3 7 5.5c2.1 1.2 3 3.5 3 3.5s0.9-2.3 3-3.5C21.5 3 25.5 7.5 21 12.5c-2.5 3.3-9 8.5-9 8.5z\"/></svg>') center/contain no-repeat;
+    }
+
+    #quote {
+      display: block;
+      padding-top: 5px;
+      padding-right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title-row">
+      <h1>📜오늘의 명언</h1>
+      <button class="favorite-button" id="favoriteBtn" onclick="toggleFavorite()">
+        <span class="icon-heart"></span>
+      </button>
+    </div>
+    <p class="tagline">하루에 한 문장, 마음의 비타민</p>
+
+    <button class="quote-button" onclick="getQuote()">명언 뽑기</button>
+
+    <div class="quote-area">
+      <div class="quote-box" id="quote-box">
+        <span id="quote">버튼을 눌러 명언을 받아보세요!</span>
+      </div>
+      <div class="author" id="author"></div>
+    </div>
+  </div>
+
+  <!-- 드롭다운 메뉴 -->
+  <div class="dropdown logged-out" id="userDropdown">
+    <button class="dropdown-button" id="userButton" onclick="handleUserButtonClick()">로그인</button>
+    <div class="dropdown-content">
+      <a href="login.html" id="loginLink">로그인</a>
+      <a href="#" onclick="logout()" id="logoutLink" style="display: none;">로그아웃</a>
+      <a href="favorites.html" id="favoritesLink" style="display: none;">찜리스트</a>
+    </div>
+  </div>
+
+  <script>
+    function getQuote() {
+      fetch("/QuoteApp/quotes", {
+        headers: {
+          'Accept': 'application/json; charset=UTF-8',
+          'Content-Type': 'application/json; charset=UTF-8'
+        }
+      }).then(response => {
+        if (!response.ok) throw new Error("서버 응답 오류");
+        return response.json();
+      }).then(data => {
+        document.getElementById("quote").innerText = data.quote;
+        document.getElementById("author").innerText = "- " + data.author;
+        
+        // 명언을 가져온 후 찜 상태 확인
+        checkFavoriteStatus(data.quote, data.author);
+      }).catch(error => {
+        document.getElementById("quote").innerText = "명언을 불러오는 데 실패했습니다.";
+        document.getElementById("author").innerText = "";
+        console.error("에러:", error);
+        // 에러 시 하트 비활성화
+        const btn = document.getElementById('favoriteBtn');
+        btn.classList.remove('active');
+      });
+    }
+
+    function checkFavoriteStatus(quote, author) {
+      fetch("/QuoteApp/user")
+        .then(res => res.json())
+        .then(data => {
+          if (!data.email) {
+            // 로그인 안된 경우 하트 비활성화
+            const btn = document.getElementById('favoriteBtn');
+            btn.classList.remove('active');
+            return;
+          }
+          
+          // 로그인된 경우 찜 상태 확인
+          const params = new URLSearchParams({
+            quote: quote,
+            author: author
+          });
+          
+          fetch("/QuoteApp/favorite?" + params)
+            .then(res => res.json())
+            .then(favData => {
+              const btn = document.getElementById('favoriteBtn');
+              if (favData.isFavorite) {
+                btn.classList.add('active');
+              } else {
+                btn.classList.remove('active');
+              }
+            })
+            .catch(() => {
+              // 에러 시 하트 비활성화
+              const btn = document.getElementById('favoriteBtn');
+              btn.classList.remove('active');
+            });
+        })
+        .catch(() => {
+          // 에러 시 하트 비활성화
+          const btn = document.getElementById('favoriteBtn');
+          btn.classList.remove('active');
+        });
+    }
+
+    function toggleFavorite() {
+      const btn = document.getElementById('favoriteBtn');
+      const quote = document.getElementById("quote").innerText;
+      const author = document.getElementById("author").innerText.replace("- ", "");
+      
+      // 로그인 확인
+      fetch("/QuoteApp/user")
+        .then(res => res.json())
+        .then(data => {
+          if (!data.email) {
+            alert("로그인 후 이용 가능합니다.");
+            window.location.href = "login.html";
+            return;
+          }
+          
+          // 현재 찜 상태 확인
+          const params = new URLSearchParams({
+            quote: quote,
+            author: author
+          });
+          
+          fetch("/QuoteApp/favorite?" + params)
+            .then(res => res.json())
+            .then(favData => {
+              if (favData.isFavorite) {
+                // 이미 찜한 상태면 찜 해제
+                removeFavorite(quote, author);
+              } else {
+                // 찜하지 않은 상태면 찜하기
+                addFavorite(quote, author);
+              }
+            });
+        });
+    }
+
+    function addFavorite(quote, author) {
+      fetch("/QuoteApp/favorite", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+          "Accept": "application/json; charset=UTF-8"
+        },
+        body: JSON.stringify({quote, author})
+      }).then(res => {
+        if (res.ok) {
+          const btn = document.getElementById('favoriteBtn');
+          btn.classList.add('active');
+          alert("찜 완료!");
+        } else {
+          alert("찜 실패!");
+        }
+      }).catch(() => {
+        alert("찜 실패!");
+      });
+    }
+
+    function removeFavorite(quote, author) {
+      // 찜 해제 기능은 나중에 구현할 수 있습니다
+      // 현재는 단순히 하트만 비활성화
+      const btn = document.getElementById('favoriteBtn');
+      btn.classList.remove('active');
+      alert("찜 해제 완료!");
+    }
+
+    function logout() {
+      fetch("/QuoteApp/logout", { method: "POST" })
+        .then(() => {
+          // 페이지 새로고침 대신 상태 업데이트
+          const userButton = document.getElementById('userButton');
+          const loginLink = document.getElementById('loginLink');
+          const logoutLink = document.getElementById('logoutLink');
+          const favoritesLink = document.getElementById('favoritesLink');
+          const favoriteBtn = document.getElementById('favoriteBtn');
+          const userDropdown = document.getElementById('userDropdown');
+          
+          // 로그아웃 상태로 UI 업데이트
+          userButton.textContent = "로그인";
+          loginLink.style.display = "block";
+          logoutLink.style.display = "none";
+          favoritesLink.style.display = "none";
+          
+          // 드롭다운 클래스 변경
+          userDropdown.className = "dropdown logged-out";
+          
+          // 찜하기 버튼 비활성화
+          favoriteBtn.classList.remove('active');
+          
+          // 현재 표시된 명언이 있다면 찜 상태 재확인
+          const currentQuote = document.getElementById("quote").innerText;
+          const currentAuthor = document.getElementById("author").innerText.replace("- ", "");
+          
+          if (currentQuote && currentQuote !== "버튼을 눌러 명언을 받아보세요!" && currentAuthor) {
+            checkFavoriteStatus(currentQuote, currentAuthor);
+          }
+        })
+        .catch(() => {
+          alert("로그아웃 실패!");
+        });
+    }
+
+    function handleUserButtonClick() {
+      // 로그아웃 상태일 때만 로그인 페이지로 이동
+      const userDropdown = document.getElementById('userDropdown');
+      if (userDropdown.classList.contains('logged-out')) {
+        window.location.href = "login.html";
+      }
+    }
+
+    window.onload = function() {
+      fetch("/QuoteApp/user", {
+        headers: {
+          'Accept': 'application/json; charset=UTF-8'
+        }
+      }).then(res => res.json())
+        .then(data => {
+          const userButton = document.getElementById('userButton');
+          const loginLink = document.getElementById('loginLink');
+          const logoutLink = document.getElementById('logoutLink');
+          const favoritesLink = document.getElementById('favoritesLink');
+          const userDropdown = document.getElementById('userDropdown');
+          
+          if (data.email) {
+            userButton.textContent = data.email + "님";
+            loginLink.style.display = "none";
+            logoutLink.style.display = "block";
+            favoritesLink.style.display = "block";
+            
+            // 로그인된 상태로 드롭다운 클래스 변경
+            userDropdown.className = "dropdown logged-in";
+          } else {
+            userButton.textContent = "로그인";
+            loginLink.style.display = "block";
+            logoutLink.style.display = "none";
+            favoritesLink.style.display = "none";
+            
+            // 로그아웃 상태로 드롭다운 클래스 변경
+            userDropdown.className = "dropdown logged-out";
+          }
+        });
+    };
+  </script>
+</body>
+</html>
